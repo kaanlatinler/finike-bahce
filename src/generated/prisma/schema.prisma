@@ -1,0 +1,71 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("CUSTOMER") // CUSTOMER | ADMIN
+  orders    Order[]
+  createdAt DateTime @default(now())
+}
+
+model Product {
+  id          String           @id @default(cuid())
+  slug        String           @unique
+  category    String           @default("narenciye")
+  name        String
+  origin      String
+  harvestNote String
+  description String           @db.Text
+  brix        String
+  storageTip  String           @db.Text
+  image       String
+  inStock     Boolean          @default(true)
+  variants    ProductVariant[]
+  createdAt   DateTime         @default(now())
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  label     String
+  price     Float
+  stock     Int     @default(50)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  orderNumber   String      @unique
+  customerName  String
+  customerEmail String
+  customerPhone String
+  city          String
+  district      String
+  address       String      @db.Text
+  harvestDate   String
+  totalAmount   Float
+  status        String      @default("HAZIRLANIYOR")
+  userId        String?
+  user          User?       @relation(fields: [userId], references: [id])
+  items         OrderItem[]
+  createdAt     DateTime    @default(now())
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  productName String
+  weightLabel String
+  price       Float
+  quantity    Int
+  orderId     String
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+}
